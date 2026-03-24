@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user profile with fitness data and rewards.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "points": { "type": "number" },
+        "completedDays": { "type": "number" },
+        "streak": { "type": "number" },
+        "bestStreak": { "type": "number" },
+        "height": { "type": "number" },
+        "level": { "type": "string", "enum": ["beginner", "intermediate"] },
+        "goal": { "type": "string", "enum": ["fat loss", "muscle gain", "fitness"] },
+        "lastWorkoutAt": { "type": "string", "format": "date-time" },
+        "achievements": { "type": "array", "items": { "type": "string" } },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "physical": { "type": "number" },
+            "discipline": { "type": "number" },
+            "relationship": { "type": "number" },
+            "ambition": { "type": "number" },
+            "intellect": { "type": "number" }
+          },
+          "required": ["physical", "discipline", "relationship", "ambition", "intellect"]
+        },
+        "totalDistance": { "type": "number" },
+        "totalRuns": { "type": "number" }
+      },
+      "required": ["uid", "displayName", "points", "completedDays", "streak", "bestStreak", "height", "achievements", "stats"]
+    },
+    "RunSession": {
+      "title": "Run Session",
+      "description": "A record of a completed run.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "distance": { "type": "number" },
+        "duration": { "type": "number" },
+        "pace": { "type": "number" },
+        "pointsEarned": { "type": "number" }
+      },
+      "required": ["uid", "date", "distance", "duration", "pace", "pointsEarned"]
+    },
+    "LeaderboardEntry": {
+      "title": "Leaderboard Entry",
+      "description": "A public entry for the global leaderboard.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "points": { "type": "number" },
+        "completedDays": { "type": "number" }
+      },
+      "required": ["uid", "displayName", "points"]
+    },
+    "WorkoutHistory": {
+      "title": "Workout History",
+      "description": "A record of a completed workout.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "duration": { "type": "number" },
+        "pointsEarned": { "type": "number" },
+        "energy": { "type": "string" }
+      },
+      "required": ["uid", "title", "date", "duration", "pointsEarned"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Private user profiles."
+    },
+    "/leaderboard/{userId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Public leaderboard entries."
+    },
+    "/users/{userId}/history/{workoutId}": {
+      "schema": "WorkoutHistory",
+      "description": "User's workout history."
+    }
+  }
+}

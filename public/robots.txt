@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zurve.fit/sitemap.xml

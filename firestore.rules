@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: users
+    // Document ID: userId (auth.uid)
+    // Fields: uid, displayName, photoURL, points, completedDays, level, goal, lastWorkoutAt
+    //
+    // Collection: leaderboard
+    // Document ID: userId (auth.uid)
+    // Fields: uid, displayName, photoURL, points, completedDays
+    // ===============================================================
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.uid is string &&
+             data.displayName is string && data.displayName.size() < 100 &&
+             data.points is number && data.points >= 0 &&
+             data.completedDays is number && data.completedDays >= 0 &&
+             data.streak is number && data.streak >= 0 &&
+             data.bestStreak is number && data.bestStreak >= 0 &&
+             data.height is number && data.height >= 0 &&
+             data.achievements is list &&
+             data.stats is map &&
+             data.stats.physical is number &&
+             data.stats.discipline is number &&
+             data.stats.relationship is number &&
+             data.stats.ambition is number &&
+             data.stats.intellect is number;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.uid is string &&
+             data.displayName is string && data.displayName.size() < 100 &&
+             data.points is number && data.points >= 0;
+    }
+
+    function isValidRunSession(data) {
+      return data.uid is string &&
+             data.date is string &&
+             data.distance is number && data.distance >= 0 &&
+             data.duration is number && data.duration >= 0 &&
+             data.pace is number && data.pace >= 0 &&
+             data.pointsEarned is number && data.pointsEarned >= 0;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+
+    match /leaderboard/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && isValidLeaderboardEntry(request.resource.data);
+      allow update: if isOwner(userId) && isValidLeaderboardEntry(request.resource.data);
+    }
+
+    match /users/{userId}/history/{workoutId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId);
+    }
+
+    match /users/{userId}/runs/{runId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidRunSession(request.resource.data);
+    }
+  }
+}

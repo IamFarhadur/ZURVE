@@ -1,0 +1,5 @@
+{
+  "name": "Zurve | Best AI Fitness App",
+  "description": "Zurve is the ultimate AI-powered home fitness app. Get personalized bodyweight workouts, real-time AI coaching, and exercise explanations in Bangla. Be Fit Be Strong with Zurve.",
+  "requestFramePermissions": ["geolocation"]
+}
